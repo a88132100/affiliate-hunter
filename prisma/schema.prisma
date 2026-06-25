@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  sourcePosts SourcePost[]
+  campaigns   Campaign[]
+}
+
+model SourcePost {
+  id            String           @id @default(cuid())
+  topicId       String
+  platform      String           @default("manual")
+  authorName    String?
+  authorHandle  String?
+  postUrl       String?
+  content       String
+  summary       String?
+  likes         Int              @default(0)
+  replies       Int              @default(0)
+  reposts       Int              @default(0)
+  views         Int?
+  hotScore      Float            @default(0)
+  commerceScore Float            @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  topic         Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  analysis      PostAnalysis?
+  drafts        GeneratedDraft[]
+  campaigns     Campaign[]
+
+  @@index([topicId])
+  @@index([platform])
+  @@index([hotScore])
+}
+
+model PostAnalysis {
+  id                String     @id @default(cuid())
+  sourcePostId      String     @unique
+  hookType          String?
+  audience          String?
+  painPoint         String?
+  emotion           String?
+  viralReason       String?
+  commercePotential String?
+  commerceScore     Float      @default(0)
+  productKeywords   Json?
+  suggestedAngles   Json?
+  riskNotes         String?
+  rawJson           Json?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  sourcePost        SourcePost @relation(fields: [sourcePostId], references: [id], onDelete: Cascade)
+}
+
+model Product {
+  id               String            @id @default(cuid())
+  name             String
+  category         String?
+  keywords         Json?
+  shopeeUrl        String?
+  affiliateUrl     String?
+  affiliateNetwork String            @default("shopee")
+  price            Float?
+  estimatedRate    Float?
+  note             String?
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  campaignProducts CampaignProduct[]
+}
+
+model Campaign {
+  id               String            @id @default(cuid())
+  topicId          String
+  sourcePostId     String?
+  name             String
+  sourcePlatform   String            @default("manual")
+  targetPlatform   String            @default("threads")
+  affiliateNetwork String            @default("shopee")
+  subId            String
+  status           String            @default("draft")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  topic            Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  sourcePost       SourcePost?       @relation(fields: [sourcePostId], references: [id], onDelete: SetNull)
+  products         CampaignProduct[]
+  drafts           GeneratedDraft[]
+  result           CampaignResult?
+
+  @@index([topicId])
+  @@index([sourcePostId])
+  @@index([sourcePlatform])
+  @@index([targetPlatform])
+  @@index([affiliateNetwork])
+  @@index([status])
+}
+
+model CampaignProduct {
+  id         String   @id @default(cuid())
+  campaignId String
+  productId  String
+  createdAt  DateTime @default(now())
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, productId])
+  @@index([productId])
+}
+
+model GeneratedDraft {
+  id                String      @id @default(cuid())
+  campaignId        String?
+  sourcePostId      String?
+  targetPlatform    String      @default("threads")
+  draftType         String
+  content           String
+  disclosure        String
+  platformFitReason String?
+  hashtags          Json?
+  status            String      @default("draft")
+  publishedUrl      String?
+  publishedAt       DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  campaign          Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  sourcePost        SourcePost? @relation(fields: [sourcePostId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId])
+  @@index([sourcePostId])
+  @@index([targetPlatform])
+  @@index([status])
+  @@index([draftType])
+}
+
+model CampaignResult {
+  id         String   @id @default(cuid())
+  campaignId String   @unique
+  clicks     Int      @default(0)
+  orders     Int      @default(0)
+  revenue    Float    @default(0)
+  commission Float    @default(0)
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
