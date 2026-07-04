@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SourcePostAnalysisView } from "@/lib/data";
+import { fieldLabels } from "@/lib/labels";
 
 type AnalyzeSuccess = {
   success: true;
@@ -23,6 +24,8 @@ type AnalyzeFailure = {
 };
 
 type AnalyzeResponse = AnalyzeSuccess | AnalyzeFailure;
+const openAIUnavailableMessage =
+  "尚未設定 OpenAI API Key，AI 分析與草稿生成功能暫時無法使用。";
 
 type SourcePostAnalysisActionsProps = {
   postId: string;
@@ -48,7 +51,7 @@ export function SourcePostAnalysisActions({
 
   async function analyzePost() {
     if (!isDatabaseBacked) {
-      setError("目前使用 fallback 資料，需連接資料庫後才能寫入 AI 分析。");
+      setError("目前使用備用資料，請連接資料庫後再寫入 AI 分析。");
       return;
     }
 
@@ -62,7 +65,12 @@ export function SourcePostAnalysisActions({
       const payload = (await response.json().catch(() => null)) as AnalyzeResponse | null;
 
       if (!payload?.success) {
-        setError(payload?.error.message ?? "AI 分析失敗，請稍後再試。");
+        setError(
+          toUserFacingError(
+            payload?.error.message ?? "AI 分析失敗，請稍後再試。",
+            payload?.error.code,
+          ),
+        );
         return;
       }
 
@@ -100,7 +108,7 @@ export function SourcePostAnalysisActions({
       {hasAnalysis ? (
         <div className="space-y-3 text-sm leading-6 text-muted">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-ink">commerceScore</span>
+            <span className="font-medium text-ink">{fieldLabels.commerceScore}</span>
             <Badge className="text-ink">{commerceScore}</Badge>
             {analysis.hookType ? <Badge>{analysis.hookType}</Badge> : null}
             {analysis.emotion ? <Badge>{analysis.emotion}</Badge> : null}
@@ -117,6 +125,14 @@ export function SourcePostAnalysisActions({
       ) : null}
     </div>
   );
+}
+
+function toUserFacingError(message: string, code?: string) {
+  if (code === "OPENAI_CONFIGURATION_ERROR" || message.includes("OPENAI_API_KEY")) {
+    return openAIUnavailableMessage;
+  }
+
+  return message;
 }
 
 function AnalysisLine({ label, value }: { label: string; value: string | null }) {

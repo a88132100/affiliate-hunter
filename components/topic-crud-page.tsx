@@ -259,7 +259,9 @@ export function TopicCrudPage() {
 
         <aside className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <p className="text-sm font-medium text-muted">本階段範圍</p>
-          <h2 className="mt-2 text-xl font-semibold text-ink">主題會成為靈感與 Campaign 的核心分類</h2>
+          <h2 className="mt-2 text-xl font-semibold text-ink">
+            主題會成為靈感與分潤活動的核心分類
+          </h2>
           <p className="mt-3 text-sm leading-6 text-muted">
             Phase 3 先支援手動建立與管理主題，後續熱門內容、商品與活動都會綁定到這裡。
           </p>
@@ -300,7 +302,7 @@ export function TopicCrudPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between text-sm text-muted">
-                <span>{topic.campaignCount} Campaign</span>
+                <span>{topic.campaignCount} 個分潤活動</span>
                 <span>{new Date(topic.createdAt).toLocaleDateString("zh-TW")}</span>
               </div>
 

@@ -55,7 +55,9 @@ export async function createStructuredResponse({
   const apiKey = process.env.OPENAI_API_KEY?.trim();
 
   if (!apiKey) {
-    throw new OpenAIConfigurationError("OPENAI_API_KEY is not configured.");
+    throw new OpenAIConfigurationError(
+      "尚未設定 OpenAI API Key，AI 分析與草稿生成功能暫時無法使用。",
+    );
   }
 
   const response = await fetch(OPENAI_RESPONSES_URL, {

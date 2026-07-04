@@ -12,6 +12,13 @@ import type {
   ProductListItem,
   SourcePostListItem,
 } from "@/lib/data";
+import {
+  affiliateNetworkLabels,
+  fieldLabels,
+  getLabel,
+  platformLabels,
+  statusLabels,
+} from "@/lib/labels";
 import type { TopicCreateInput } from "@/lib/validators";
 import {
   affiliateNetworks,
@@ -48,6 +55,8 @@ type CampaignFormState = {
   status: string;
   productIds: string[];
 };
+
+const campaignStatuses = ["draft", "active", "paused", "archived"] as const;
 
 function initialForm(topics: TopicOption[], products: ProductListItem[]): CampaignFormState {
   return {
@@ -94,12 +103,12 @@ export function CampaignCrudPage({
     event.preventDefault();
 
     if (!isDatabaseBacked) {
-      setError("目前使用 fallback 資料，需連接資料庫後才能新增或更新 Campaign。");
+      setError("目前使用備用資料，請連接資料庫後再建立或更新分潤活動。");
       return;
     }
 
     if (!hasRequiredChoices) {
-      setError("請先建立至少一個 Topic 與一個 Product。");
+      setError("請先建立至少一個主題與一個綁定商品。");
       return;
     }
 
@@ -142,9 +151,9 @@ export function CampaignCrudPage({
           : [payload.data, ...current],
       );
       resetForm();
-      setMessage(editingId ? "Campaign 已更新。" : "Campaign 已建立。");
+      setMessage(editingId ? "分潤活動已更新。" : "分潤活動已建立。");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Campaign 儲存失敗。");
+      setError(requestError instanceof Error ? requestError.message : "分潤活動儲存失敗。");
     } finally {
       setIsSaving(false);
     }
@@ -152,11 +161,11 @@ export function CampaignCrudPage({
 
   async function deleteCampaign(campaignId: string) {
     if (!isDatabaseBacked) {
-      setError("目前使用 fallback 資料，需連接資料庫後才能刪除 Campaign。");
+      setError("目前使用備用資料，請連接資料庫後再刪除分潤活動。");
       return;
     }
 
-    const confirmed = window.confirm("確定要刪除這個 Campaign？");
+    const confirmed = window.confirm("確定要刪除這個分潤活動？");
 
     if (!confirmed) {
       return;
@@ -182,9 +191,9 @@ export function CampaignCrudPage({
         resetForm();
       }
 
-      setMessage("Campaign 已刪除。");
+      setMessage("分潤活動已刪除。");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Campaign 刪除失敗。");
+      setError(requestError instanceof Error ? requestError.message : "分潤活動刪除失敗。");
     }
   }
 
@@ -239,20 +248,22 @@ export function CampaignCrudPage({
       <section>
         <div className="mb-5">
           <p className="text-sm font-medium text-muted">Phase 5</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink">Campaign 管理</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">
+            {fieldLabels.campaignManagement}
+          </h1>
         </div>
 
         <Card>
           <form className="space-y-4" onSubmit={submitCampaign}>
-            <Field label="Campaign 名稱">
+            <Field label={fieldLabels.campaignName}>
               <Input
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                placeholder="例如：小空間收納 Threads 推廣"
+                placeholder="例如：租屋收納 Threads 推薦活動"
               />
             </Field>
 
-            <Field label="Topic">
+            <Field label={fieldLabels.topic}>
               <select
                 className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
                 value={form.topicId}
@@ -266,13 +277,13 @@ export function CampaignCrudPage({
               </select>
             </Field>
 
-            <Field label="SourcePost">
+            <Field label={fieldLabels.sourcePost}>
               <select
                 className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
                 value={form.sourcePostId}
                 onChange={(event) => setForm({ ...form, sourcePostId: event.target.value })}
               >
-                <option value="">不綁定 SourcePost</option>
+                <option value="">{fieldLabels.noSourcePost}</option>
                 {filteredSourcePosts.map((post) => (
                   <option key={post.id} value={post.id}>
                     {post.summary.slice(0, 72)}
@@ -283,36 +294,40 @@ export function CampaignCrudPage({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
-                label="sourcePlatform"
+                label={fieldLabels.sourcePlatform}
                 value={form.sourcePlatform}
                 options={sourcePlatforms}
+                labels={platformLabels}
                 onChange={(value) => setForm({ ...form, sourcePlatform: value })}
               />
               <SelectField
-                label="targetPlatform"
+                label={fieldLabels.targetPlatform}
                 value={form.targetPlatform}
                 options={targetPlatforms}
+                labels={platformLabels}
                 onChange={(value) => setForm({ ...form, targetPlatform: value })}
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
-                label="affiliateNetwork"
+                label={fieldLabels.affiliateNetwork}
                 value={form.affiliateNetwork}
                 options={affiliateNetworks}
+                labels={affiliateNetworkLabels}
                 onChange={(value) => setForm({ ...form, affiliateNetwork: value })}
               />
               <SelectField
-                label="status"
+                label={fieldLabels.status}
                 value={form.status}
-                options={["draft", "active", "paused", "archived"] as const}
+                options={campaignStatuses}
+                labels={statusLabels}
                 onChange={(value) => setForm({ ...form, status: value })}
               />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-ink">綁定 Products</p>
+              <p className="text-sm font-medium text-ink">{fieldLabels.products}</p>
               <div className="mt-2 max-h-48 space-y-2 overflow-auto rounded-2xl border border-line p-3">
                 {products.map((product) => (
                   <label key={product.id} className="flex items-center gap-2 text-sm">
@@ -331,7 +346,7 @@ export function CampaignCrudPage({
             <div className="rounded-2xl border border-line bg-neutral-50 p-4 text-sm">
               <p className="font-medium text-ink">Sub ID</p>
               <p className="mt-2 break-all text-muted">
-                {editingSubId ?? "建立後自動產生：source_target_topic_YYYYMMDD_pNN_product"}
+                {editingSubId ?? "建立後自動產生：來源平台_發布平台_主題_日期_商品"}
               </p>
             </div>
 
@@ -348,7 +363,7 @@ export function CampaignCrudPage({
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={isSaving || !isDatabaseBacked}>
                 {editingId ? <Save size={16} /> : <Target size={16} />}
-                {isSaving ? "儲存中..." : editingId ? "更新 Campaign" : "建立 Campaign"}
+                {isSaving ? "儲存中..." : editingId ? "更新活動" : "建立活動"}
               </Button>
               {editingId ? (
                 <Button type="button" variant="secondary" onClick={resetForm}>
@@ -363,9 +378,9 @@ export function CampaignCrudPage({
 
       <section className="space-y-4">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-sm font-medium text-muted">Campaign 列表</p>
+          <p className="text-sm font-medium text-muted">分潤活動列表</p>
           <h2 className="mt-1 text-xl font-semibold text-ink">
-            {campaigns.length} 個 Campaign
+            {campaigns.length} 個分潤活動
           </h2>
         </div>
 
@@ -378,8 +393,8 @@ export function CampaignCrudPage({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold text-ink">{campaign.name}</h3>
-                  <Badge>{campaign.status}</Badge>
-                  <Badge>{campaign.targetPlatform}</Badge>
+                  <Badge>{getLabel(statusLabels, campaign.status)}</Badge>
+                  <Badge>{getLabel(platformLabels, campaign.targetPlatform)}</Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted">{campaign.topicName}</p>
                 <p className="mt-3 break-all rounded-xl border border-line px-3 py-2 text-xs text-muted">
@@ -405,9 +420,18 @@ export function CampaignCrudPage({
             </div>
 
             <div className="mt-4 grid gap-3 text-sm text-muted sm:grid-cols-3">
-              <Metric label="sourcePlatform" value={campaign.sourcePlatform} />
-              <Metric label="affiliateNetwork" value={campaign.affiliateNetwork} />
-              <Metric label="Products" value={campaign.productNames.join(", ")} />
+              <Metric
+                label={fieldLabels.sourcePlatform}
+                value={getLabel(platformLabels, campaign.sourcePlatform)}
+              />
+              <Metric
+                label={fieldLabels.affiliateNetwork}
+                value={getLabel(affiliateNetworkLabels, campaign.affiliateNetwork)}
+              />
+              <Metric
+                label={fieldLabels.products}
+                value={campaign.productNames.join(", ") || "未綁定商品"}
+              />
             </div>
           </article>
         ))}
@@ -429,11 +453,13 @@ function SelectField<T extends readonly string[]>({
   label,
   options,
   value,
+  labels,
   onChange,
 }: {
   label: string;
   options: T;
   value: string;
+  labels: Record<string, string>;
   onChange: (value: T[number]) => void;
 }) {
   return (
@@ -445,7 +471,7 @@ function SelectField<T extends readonly string[]>({
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {getLabel(labels, option)}
           </option>
         ))}
       </select>

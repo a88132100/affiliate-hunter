@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { CampaignResultListItem, DashboardData } from "@/lib/data";
+import { fieldLabels, getLabel, platformLabels, statusLabels } from "@/lib/labels";
 
 type ApiSuccess<T> = {
   success: true;
@@ -39,7 +40,7 @@ export function ResultsDashboardPage({
 
   async function saveResult(result: CampaignResultListItem) {
     if (!isDatabaseBacked) {
-      setError("Database is not connected. Result entry is disabled.");
+      setError("目前使用備用資料，請連接資料庫後再回填成效。");
       return;
     }
 
@@ -74,9 +75,9 @@ export function ResultsDashboardPage({
         ),
       );
       await refreshDashboard();
-      setMessage("Result saved.");
+      setMessage("成效已儲存。");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Result save failed.");
+      setError(requestError instanceof Error ? requestError.message : "成效儲存失敗。");
     } finally {
       setSavingCampaignId(null);
     }
@@ -104,32 +105,32 @@ export function ResultsDashboardPage({
   const stats = [
     {
       icon: <BarChart3 size={18} />,
-      label: "Drafts",
+      label: "草稿數",
       value: formatNumber(dashboard.totals.postCount),
     },
     {
       icon: <MousePointerClick size={18} />,
-      label: "Clicks",
+      label: fieldLabels.clicks,
       value: formatNumber(dashboard.totals.clicks),
     },
     {
       icon: <ShoppingCart size={18} />,
-      label: "Orders",
+      label: fieldLabels.orders,
       value: formatNumber(dashboard.totals.orders),
     },
     {
       icon: <DollarSign size={18} />,
-      label: "Revenue",
+      label: fieldLabels.revenue,
       value: formatMoney(dashboard.totals.revenue),
     },
     {
       icon: <DollarSign size={18} />,
-      label: "Commission",
+      label: fieldLabels.commission,
       value: formatMoney(dashboard.totals.commission),
     },
     {
       icon: <BarChart3 size={18} />,
-      label: "Conversion",
+      label: fieldLabels.conversion,
       value: formatPercent(dashboard.totals.averageConversionRate),
     },
   ];
@@ -139,9 +140,9 @@ export function ResultsDashboardPage({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-muted">Phase 7</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink">Results dashboard</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">成效儀表板</h1>
         </div>
-        <Badge>{isDatabaseBacked ? "database" : "fallback"}</Badge>
+        <Badge>{isDatabaseBacked ? "資料庫" : "備用資料"}</Badge>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -157,21 +158,22 @@ export function ResultsDashboardPage({
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <RankingCard title="Top topics" rows={dashboard.topTopics} valueType="money" />
-        <RankingCard title="Top products" rows={dashboard.topProducts} valueType="money" />
+        <RankingCard title="主題佣金排行" rows={dashboard.topTopics} valueType="money" />
+        <RankingCard title="商品佣金排行" rows={dashboard.topProducts} valueType="money" />
         <RankingCard
-          title="Top target platforms"
+          title="發布平台佣金排行"
           rows={dashboard.topTargetPlatforms}
           valueType="money"
+          nameLabels={platformLabels}
         />
-        <RankingCard title="Top draft types" rows={dashboard.topDraftTypes} valueType="count" />
+        <RankingCard title="草稿類型統計" rows={dashboard.topDraftTypes} valueType="count" />
         <RankingCard
-          title="Traffic without orders"
+          title="有點擊但無訂單"
           rows={dashboard.trafficNoOrders}
           valueType="count"
         />
         <RankingCard
-          title="Orders with low traffic"
+          title="有訂單但流量偏低"
           rows={dashboard.ordersLowTraffic}
           valueType="count"
         />
@@ -180,8 +182,8 @@ export function ResultsDashboardPage({
       <section className="space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-muted">Manual entry</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">Campaign results</h2>
+            <p className="text-sm font-medium text-muted">手動回填</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">分潤活動成效</h2>
           </div>
           {message ? <p className="text-sm text-muted">{message}</p> : null}
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
@@ -198,12 +200,16 @@ export function ResultsDashboardPage({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold text-ink">{result.campaignName}</h3>
-                      <Badge>{result.targetPlatform}</Badge>
-                      <Badge>{result.hasResult ? "saved" : "new"}</Badge>
+                      <Badge>{getLabel(platformLabels, result.targetPlatform)}</Badge>
+                      <Badge>
+                        {result.hasResult
+                          ? getLabel(statusLabels, "saved")
+                          : getLabel(statusLabels, "new")}
+                      </Badge>
                     </div>
                     <p className="mt-2 text-sm text-muted">{result.topicName}</p>
                     <p className="mt-1 text-sm text-muted">
-                      {result.productNames.join(", ") || "No products"}
+                      {result.productNames.join(", ") || "未綁定商品"}
                     </p>
                   </div>
                   <Button
@@ -212,13 +218,13 @@ export function ResultsDashboardPage({
                     onClick={() => saveResult(result)}
                   >
                     <Save size={16} />
-                    {savingCampaignId === result.campaignId ? "Saving..." : "Save result"}
+                    {savingCampaignId === result.campaignId ? "儲存中..." : "儲存成效"}
                   </Button>
                 </div>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                   <MetricInput
-                    label="Clicks"
+                    label={fieldLabels.clicks}
                     value={result.clicks}
                     step="1"
                     onChange={(value) =>
@@ -226,7 +232,7 @@ export function ResultsDashboardPage({
                     }
                   />
                   <MetricInput
-                    label="Orders"
+                    label={fieldLabels.orders}
                     value={result.orders}
                     step="1"
                     onChange={(value) =>
@@ -234,7 +240,7 @@ export function ResultsDashboardPage({
                     }
                   />
                   <MetricInput
-                    label="Revenue"
+                    label={fieldLabels.revenue}
                     value={result.revenue}
                     step="0.01"
                     onChange={(value) =>
@@ -242,7 +248,7 @@ export function ResultsDashboardPage({
                     }
                   />
                   <MetricInput
-                    label="Commission"
+                    label={fieldLabels.commission}
                     value={result.commission}
                     step="0.01"
                     onChange={(value) =>
@@ -250,7 +256,7 @@ export function ResultsDashboardPage({
                     }
                   />
                   <label className="block">
-                    <span className="text-sm font-medium text-ink">Note</span>
+                    <span className="text-sm font-medium text-ink">{fieldLabels.note}</span>
                     <Input
                       className="mt-2"
                       value={result.note ?? ""}
@@ -264,7 +270,7 @@ export function ResultsDashboardPage({
             ))}
           </div>
         ) : (
-          <Card className="text-sm text-muted">No campaigns are ready for result entry.</Card>
+          <Card className="text-sm text-muted">尚無可回填成效的分潤活動。</Card>
         )}
       </section>
     </div>
@@ -275,10 +281,12 @@ function RankingCard({
   title,
   rows,
   valueType,
+  nameLabels,
 }: {
   title: string;
   rows: Array<{ name: string; value: number }>;
   valueType: "money" | "count";
+  nameLabels?: Record<string, string>;
 }) {
   return (
     <Card>
@@ -290,7 +298,9 @@ function RankingCard({
               key={`${title}-${row.name}`}
               className="flex items-center justify-between gap-3 text-sm"
             >
-              <span className="min-w-0 truncate text-ink">{row.name}</span>
+              <span className="min-w-0 truncate text-ink">
+                {nameLabels ? getLabel(nameLabels, row.name) : row.name}
+              </span>
               <span className="shrink-0 font-medium text-muted">
                 {valueType === "money" ? formatMoney(row.value) : formatNumber(row.value)}
               </span>
@@ -298,7 +308,7 @@ function RankingCard({
           ))
         ) : (
           <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
-            No data
+            尚無資料
           </div>
         )}
       </div>

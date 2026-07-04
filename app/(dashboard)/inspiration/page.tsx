@@ -1,6 +1,7 @@
 import { BarChart3, MessageCircle, Repeat2, ThumbsUp } from "lucide-react";
 import { SourcePostAnalysisActions } from "@/components/source-post-analysis-actions";
 import { getSourcePosts } from "@/lib/data";
+import { fieldLabels } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
@@ -26,17 +27,17 @@ export default async function InspirationPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="w-fit rounded-full border border-line px-3 py-1 text-sm text-muted">
-              依 hotScore 排序
+              依{fieldLabels.hotScore}排序
             </span>
             <span className="w-fit rounded-full border border-line px-3 py-1 text-sm text-muted">
-              資料來源：{isDatabaseBacked ? "資料庫" : "fallback"}
+              資料來源：{isDatabaseBacked ? "資料庫" : "備用資料"}
             </span>
           </div>
         </div>
 
         {!isDatabaseBacked && postsResult.error ? (
           <p className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-sm text-muted">
-            資料庫暫時不可用，目前顯示 fallback 資料。
+            資料庫暫時不可用，目前顯示備用資料。
           </p>
         ) : null}
 
@@ -70,7 +71,11 @@ export default async function InspirationPage() {
                 <Metric icon={<ThumbsUp size={16} />} label="讚" value={formatNumber(post.likes)} />
                 <Metric icon={<MessageCircle size={16} />} label="回覆" value={formatNumber(post.replies)} />
                 <Metric icon={<Repeat2 size={16} />} label="轉發" value={formatNumber(post.reposts)} />
-                <Metric icon={<BarChart3 size={16} />} label="hotScore" value={formatNumber(post.hotScore)} />
+                <Metric
+                  icon={<BarChart3 size={16} />}
+                  label={fieldLabels.hotScore}
+                  value={formatNumber(post.hotScore)}
+                />
               </div>
 
               <SourcePostAnalysisActions

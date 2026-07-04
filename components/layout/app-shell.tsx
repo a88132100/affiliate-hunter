@@ -14,10 +14,10 @@ import {
 
 const navItems = [
   { href: "/search", label: "聚焦搜尋", icon: Search },
-  { href: "/inspiration", label: "靈感動態", icon: Sparkles },
-  { href: "/products", label: "商品配對", icon: Boxes },
+  { href: "/inspiration", label: "靈感分析", icon: Sparkles },
+  { href: "/products", label: "綁定商品", icon: Boxes },
   { href: "/campaigns", label: "分潤活動", icon: Target },
-  { href: "/drafts", label: "分潤草稿", icon: FileText },
+  { href: "/drafts", label: "AI 草稿", icon: FileText },
   { href: "/dashboard", label: "成效儀表板", icon: BarChart3 },
   { href: "/settings", label: "設定", icon: Settings },
 ];
@@ -31,11 +31,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Link href="/search" className="w-fit">
-              <p className="text-xl font-semibold tracking-normal text-ink">分潤獵手</p>
-              <p className="text-sm text-muted">Threads 熱門話題 × 蝦皮分潤內容助手</p>
+              <p className="text-xl font-semibold tracking-normal text-ink">Affiliate Hunter</p>
+              <p className="text-sm text-muted">從靈感到分潤草稿的內容工作台</p>
             </Link>
             <span className="w-fit rounded-full border border-line px-3 py-1 text-xs font-medium text-muted">
-              MVP 工作台
+              MVP 準備中
             </span>
           </div>
           <nav className="flex gap-2 overflow-x-auto pb-1">

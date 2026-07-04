@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { CampaignListItem, DraftListItem } from "@/lib/data";
+import { fieldLabels, getLabel, platformLabels, statusLabels } from "@/lib/labels";
 
 type ApiSuccess<T> = {
   success: true;
@@ -17,12 +18,15 @@ type ApiFailure = {
   success: false;
   error: {
     message: string;
+    code?: string;
   };
 };
 
 type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
 
 const draftStatuses = ["draft", "edited", "published", "archived"] as const;
+const openAIUnavailableMessage =
+  "尚未設定 OpenAI API Key，AI 分析與草稿生成功能暫時無法使用。";
 
 export function DraftsWorkbench({
   initialDrafts,
@@ -42,12 +46,12 @@ export function DraftsWorkbench({
 
   async function generateDrafts() {
     if (!isDatabaseBacked) {
-      setError("Database is not connected. Draft generation is disabled.");
+      setError("目前使用備用資料，請連接資料庫後再生成草稿。");
       return;
     }
 
     if (!selectedCampaignId) {
-      setError("Select a campaign first.");
+      setError("請先選擇一個分潤活動。");
       return;
     }
 
@@ -68,14 +72,14 @@ export function DraftsWorkbench({
       const payload = (await response.json()) as ApiResponse<DraftListItem[]>;
 
       if (!payload.success) {
-        setError(payload.error.message);
+        setError(toUserFacingError(payload.error.message, payload.error.code));
         return;
       }
 
       setDrafts((current) => [...payload.data, ...current]);
-      setMessage(`Generated ${payload.data.length} drafts.`);
+      setMessage(`已生成 ${payload.data.length} 篇草稿。`);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Draft generation failed.");
+      setError(requestError instanceof Error ? requestError.message : "草稿生成失敗。");
     } finally {
       setIsGenerating(false);
     }
@@ -83,7 +87,7 @@ export function DraftsWorkbench({
 
   async function saveDraft(draft: DraftListItem) {
     if (!isDatabaseBacked) {
-      setError("Database is not connected. Draft edits are disabled.");
+      setError("目前使用備用資料，請連接資料庫後再儲存草稿。");
       return;
     }
 
@@ -106,16 +110,16 @@ export function DraftsWorkbench({
       const payload = (await response.json()) as ApiResponse<DraftListItem>;
 
       if (!payload.success) {
-        setError(payload.error.message);
+        setError(toUserFacingError(payload.error.message, payload.error.code));
         return;
       }
 
       setDrafts((current) =>
         current.map((item) => (item.id === payload.data.id ? payload.data : item)),
       );
-      setMessage("Draft saved.");
+      setMessage("草稿已儲存。");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Draft save failed.");
+      setError(requestError instanceof Error ? requestError.message : "草稿儲存失敗。");
     } finally {
       setSavingDraftId(null);
     }
@@ -126,10 +130,10 @@ export function DraftsWorkbench({
 
     try {
       await navigator.clipboard.writeText(text);
-      setMessage("Draft copied.");
+      setMessage("草稿已複製。");
       setError(null);
     } catch {
-      setError("Clipboard copy failed.");
+      setError("複製到剪貼簿失敗。");
     }
   }
 
@@ -144,10 +148,12 @@ export function DraftsWorkbench({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <Card>
           <p className="text-sm font-medium text-muted">Phase 6</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink">AI draft generation</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">
+            {fieldLabels.aiDraftGeneration}
+          </h1>
           <div className="mt-5 space-y-4">
             <label className="block">
-              <span className="text-sm font-medium text-ink">Campaign</span>
+              <span className="text-sm font-medium text-ink">{fieldLabels.campaign}</span>
               <select
                 className="mt-2 h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
                 value={selectedCampaignId}
@@ -155,7 +161,7 @@ export function DraftsWorkbench({
               >
                 {campaigns.map((campaign) => (
                   <option key={campaign.id} value={campaign.id}>
-                    {campaign.name} / {campaign.targetPlatform}
+                    {campaign.name} / {getLabel(platformLabels, campaign.targetPlatform)}
                   </option>
                 ))}
               </select>
@@ -168,7 +174,7 @@ export function DraftsWorkbench({
               onClick={generateDrafts}
             >
               <Sparkles size={16} />
-              {isGenerating ? "Generating..." : "Generate 3 drafts"}
+              {isGenerating ? "生成中..." : fieldLabels.generateThreeDrafts}
             </Button>
 
             {error ? <p className="text-sm text-red-700">{error}</p> : null}
@@ -177,13 +183,15 @@ export function DraftsWorkbench({
         </Card>
 
         <Card>
-          <p className="text-sm font-medium text-muted">Review queue</p>
-          <h2 className="mt-1 text-xl font-semibold text-ink">Human-approved campaign drafts</h2>
+          <p className="text-sm font-medium text-muted">待審草稿</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">
+            人工確認後再使用的分潤草稿
+          </h2>
           <div className="mt-4 grid gap-3 text-sm text-muted sm:grid-cols-3">
-            <Metric label="Campaigns" value={String(campaigns.length)} />
-            <Metric label="Drafts" value={String(drafts.length)} />
+            <Metric label="活動數" value={String(campaigns.length)} />
+            <Metric label="草稿數" value={String(drafts.length)} />
             <Metric
-              label="Published"
+              label="已發布"
               value={String(drafts.filter((draft) => draft.status === "published").length)}
             />
           </div>
@@ -196,17 +204,17 @@ export function DraftsWorkbench({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap gap-2">
-                  <Badge>{draft.targetPlatform}</Badge>
-                  <Badge>{draft.status}</Badge>
+                  <Badge>{getLabel(platformLabels, draft.targetPlatform)}</Badge>
+                  <Badge>{getLabel(statusLabels, draft.status)}</Badge>
                 </div>
                 <h2 className="mt-2 text-lg font-semibold text-ink">{draft.draftType}</h2>
               </div>
               <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">
-                {draft.content.length} chars
+                {draft.content.length} 字
               </span>
             </div>
 
-            <p className="mt-3 text-sm text-muted">{draft.campaignName ?? "Untitled campaign"}</p>
+            <p className="mt-3 text-sm text-muted">{draft.campaignName ?? "未命名活動"}</p>
 
             <textarea
               className="mt-4 min-h-48 w-full resize-none rounded-2xl border border-line px-4 py-3 text-sm leading-7 text-ink outline-none focus:border-ink"
@@ -215,11 +223,11 @@ export function DraftsWorkbench({
             />
 
             <div className="mt-4 rounded-2xl bg-neutral-50 p-4 text-sm leading-6 text-muted">
-              <p className="font-medium text-ink">Disclosure</p>
+              <p className="font-medium text-ink">{fieldLabels.disclosure}</p>
               <p className="mt-1">{draft.disclosure}</p>
               {draft.platformFitReason ? (
                 <>
-                  <p className="mt-3 font-medium text-ink">Platform fit</p>
+                  <p className="mt-3 font-medium text-ink">{fieldLabels.platformFit}</p>
                   <p className="mt-1">{draft.platformFitReason}</p>
                 </>
               ) : null}
@@ -234,7 +242,7 @@ export function DraftsWorkbench({
 
             <div className="mt-4 grid gap-3">
               <label className="block">
-                <span className="text-sm font-medium text-ink">Status</span>
+                <span className="text-sm font-medium text-ink">{fieldLabels.status}</span>
                 <select
                   className="mt-2 h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
                   value={draft.status}
@@ -242,14 +250,14 @@ export function DraftsWorkbench({
                 >
                   {draftStatuses.map((status) => (
                     <option key={status} value={status}>
-                      {status}
+                      {getLabel(statusLabels, status)}
                     </option>
                   ))}
                 </select>
               </label>
 
               <label className="block">
-                <span className="text-sm font-medium text-ink">Published URL</span>
+                <span className="text-sm font-medium text-ink">{fieldLabels.publishedUrl}</span>
                 <Input
                   value={draft.publishedUrl ?? ""}
                   onChange={(event) =>
@@ -263,7 +271,7 @@ export function DraftsWorkbench({
             <div className="mt-5 flex flex-wrap gap-2">
               <Button type="button" variant="secondary" onClick={() => copyDraft(draft)}>
                 <Clipboard size={16} />
-                Copy
+                複製
               </Button>
               <Button
                 type="button"
@@ -271,7 +279,7 @@ export function DraftsWorkbench({
                 onClick={() => saveDraft(draft)}
               >
                 <Save size={16} />
-                {savingDraftId === draft.id ? "Saving..." : "Save"}
+                {savingDraftId === draft.id ? "儲存中..." : "儲存"}
               </Button>
             </div>
           </article>
@@ -281,11 +289,19 @@ export function DraftsWorkbench({
       {drafts.length === 0 ? (
         <Card className="text-sm text-muted">
           <FileText size={18} />
-          <p className="mt-2">No drafts yet.</p>
+          <p className="mt-2">尚未建立草稿。</p>
         </Card>
       ) : null}
     </div>
   );
+}
+
+function toUserFacingError(message: string, code?: string) {
+  if (code === "OPENAI_CONFIGURATION_ERROR" || message.includes("OPENAI_API_KEY")) {
+    return openAIUnavailableMessage;
+  }
+
+  return message;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
