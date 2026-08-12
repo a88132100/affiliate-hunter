@@ -36,7 +36,7 @@ export default async function InspirationPage() {
         </div>
 
         {!isDatabaseBacked && postsResult.error ? (
-          <p className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-sm text-muted">
+          <p role="status" className="mb-4 rounded-lg border border-warning/25 bg-warning/5 px-4 py-3 text-sm text-warning">
             資料庫暫時不可用，目前顯示備用資料。
           </p>
         ) : null}
@@ -45,7 +45,7 @@ export default async function InspirationPage() {
           {posts.map((post) => (
             <article
               key={post.id}
-              className="rounded-2xl border border-line bg-white p-5 shadow-soft"
+              className="rounded-lg border border-line bg-surface p-5 shadow-soft"
             >
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
@@ -61,7 +61,7 @@ export default async function InspirationPage() {
                     {post.summary}
                   </p>
                 </div>
-                <div className="rounded-xl border border-line px-3 py-2 text-sm">
+                <div className="rounded-lg border border-brand/20 bg-brand-soft/60 px-3 py-2 text-sm">
                   <p className="text-muted">帶貨分數</p>
                   <p className="text-xl font-semibold text-ink">{post.commerceScore}</p>
                 </div>
@@ -88,8 +88,8 @@ export default async function InspirationPage() {
         </div>
       </section>
 
-      <aside className="h-fit rounded-2xl border border-line bg-white p-5 shadow-soft">
-        <p className="text-sm font-medium text-muted">Phase 4</p>
+      <aside className="h-fit rounded-lg border border-line bg-surface p-5 shadow-soft">
+        <p className="text-sm font-medium text-muted">內容洞察</p>
         <h2 className="mt-2 text-xl font-semibold text-ink">AI 內容分析</h2>
         <div className="mt-5 space-y-4 text-sm text-muted">
           <Stat label="內容數" value={formatNumber(posts.length)} />
@@ -117,8 +117,8 @@ function Metric({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
-      <span className="text-ink">{icon}</span>
+    <div className="flex items-center gap-2 rounded-md border border-line bg-canvas/60 px-3 py-2">
+      <span className="text-brand">{icon}</span>
       <span>{label}</span>
       <strong className="ml-auto font-semibold text-ink">{value}</strong>
     </div>

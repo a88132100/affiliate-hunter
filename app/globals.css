@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 :root {
-  background: #ffffff;
-  color: #111111;
+  color-scheme: light;
+  background: #f4f7f5;
+  color: #1c2521;
 }
 
 * {
@@ -13,13 +14,16 @@
 
 html {
   min-height: 100%;
+  background: #f4f7f5;
 }
 
 body {
-  min-height: 100%;
+  min-height: 100dvh;
   margin: 0;
-  background: #ffffff;
-  color: #111111;
+  background: #f4f7f5;
+  color: #1c2521;
+  font-feature-settings: "tnum" 1;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -34,7 +38,29 @@ select {
   font: inherit;
 }
 
+button:not(:disabled),
+a[href],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
 ::selection {
-  background: #111111;
+  background: #0f766e;
   color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

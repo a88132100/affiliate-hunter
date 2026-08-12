@@ -247,7 +247,7 @@ export function CampaignCrudPage({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,460px)_1fr]">
       <section>
         <div className="mb-5">
-          <p className="text-sm font-medium text-muted">Phase 5</p>
+          <p className="text-sm font-medium text-muted">活動規劃</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink">
             {fieldLabels.campaignManagement}
           </h1>
@@ -265,7 +265,7 @@ export function CampaignCrudPage({
 
             <Field label={fieldLabels.topic}>
               <select
-                className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+                className="h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                 value={form.topicId}
                 onChange={(event) => setTopic(event.target.value)}
               >
@@ -279,7 +279,7 @@ export function CampaignCrudPage({
 
             <Field label={fieldLabels.sourcePost}>
               <select
-                className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+                className="h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                 value={form.sourcePostId}
                 onChange={(event) => setForm({ ...form, sourcePostId: event.target.value })}
               >
@@ -328,10 +328,11 @@ export function CampaignCrudPage({
 
             <div>
               <p className="text-sm font-medium text-ink">{fieldLabels.products}</p>
-              <div className="mt-2 max-h-48 space-y-2 overflow-auto rounded-2xl border border-line p-3">
+              <div className="mt-2 max-h-48 space-y-1 overflow-auto rounded-lg border border-line bg-surface p-2">
                 {products.map((product) => (
-                  <label key={product.id} className="flex items-center gap-2 text-sm">
+                  <label key={product.id} className="flex min-h-11 items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-canvas">
                     <input
+                      className="size-4 accent-brand"
                       type="checkbox"
                       checked={form.productIds.includes(product.id)}
                       onChange={() => toggleProduct(product.id)}
@@ -343,7 +344,7 @@ export function CampaignCrudPage({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-neutral-50 p-4 text-sm">
+            <div className="rounded-lg border border-line bg-canvas p-4 text-sm">
               <p className="font-medium text-ink">Sub ID</p>
               <p className="mt-2 break-all text-muted">
                 {editingSubId ?? "建立後自動產生：來源平台_發布平台_主題_日期_商品"}
@@ -351,14 +352,14 @@ export function CampaignCrudPage({
             </div>
 
             {selectedTargetPlatform ? (
-              <div className="rounded-2xl border border-line p-4 text-sm text-muted">
+              <div className="rounded-lg border border-brand/15 bg-brand-soft/40 p-4 text-sm text-muted">
                 <p className="font-medium text-ink">{selectedTargetPlatform.label}</p>
                 <p className="mt-2 leading-6">{selectedTargetPlatform.maxLengthHint}</p>
               </div>
             ) : null}
 
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            {message ? <p className="text-sm text-muted">{message}</p> : null}
+            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+            {message ? <p aria-live="polite" className="text-sm text-success">{message}</p> : null}
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={isSaving || !isDatabaseBacked}>
@@ -377,7 +378,7 @@ export function CampaignCrudPage({
       </section>
 
       <section className="space-y-4">
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+        <div className="rounded-lg border border-line bg-surface p-5 shadow-soft">
           <p className="text-sm font-medium text-muted">分潤活動列表</p>
           <h2 className="mt-1 text-xl font-semibold text-ink">
             {campaigns.length} 個分潤活動
@@ -387,7 +388,7 @@ export function CampaignCrudPage({
         {campaigns.map((campaign) => (
           <article
             key={campaign.id}
-            className="rounded-2xl border border-line bg-white p-5 shadow-soft"
+            className="rounded-lg border border-line bg-surface p-5 shadow-soft"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -397,7 +398,7 @@ export function CampaignCrudPage({
                   <Badge>{getLabel(platformLabels, campaign.targetPlatform)}</Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted">{campaign.topicName}</p>
-                <p className="mt-3 break-all rounded-xl border border-line px-3 py-2 text-xs text-muted">
+                <p className="mt-3 break-all rounded-md border border-line bg-canvas/60 px-3 py-2 text-xs text-muted">
                   {campaign.subId}
                 </p>
               </div>
@@ -409,7 +410,7 @@ export function CampaignCrudPage({
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="danger"
                   disabled={!isDatabaseBacked}
                   onClick={() => deleteCampaign(campaign.id)}
                 >
@@ -465,7 +466,7 @@ function SelectField<T extends readonly string[]>({
   return (
     <Field label={label}>
       <select
-        className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+        className="h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
         value={value}
         onChange={(event) => onChange(event.target.value as T[number])}
       >
@@ -481,7 +482,7 @@ function SelectField<T extends readonly string[]>({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line px-3 py-2">
+    <div className="rounded-md border border-line bg-canvas/60 px-3 py-2">
       <p>{label}</p>
       <p className="mt-1 truncate font-medium text-ink">{value || "-"}</p>
     </div>

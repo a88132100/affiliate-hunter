@@ -189,7 +189,7 @@ export function ProductCrudPage({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,430px)_1fr]">
       <section>
         <div className="mb-5">
-          <p className="text-sm font-medium text-muted">Phase 5</p>
+          <p className="text-sm font-medium text-muted">商品資料</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink">綁定商品管理</h1>
         </div>
 
@@ -239,7 +239,7 @@ export function ProductCrudPage({
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label={fieldLabels.affiliateNetwork}>
                 <select
-                  className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+                  className="h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                   value={form.affiliateNetwork}
                   onChange={(event) =>
                     setForm({ ...form, affiliateNetwork: event.target.value })
@@ -273,15 +273,16 @@ export function ProductCrudPage({
             <label className="block">
               <span className="text-sm font-medium text-ink">備註</span>
               <textarea
-                className="mt-2 min-h-24 w-full resize-none rounded-2xl border border-line px-4 py-3 text-sm outline-none focus:border-ink"
+                className="mt-2 min-h-24 w-full resize-none rounded-lg border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                 value={form.note}
                 onChange={(event) => setForm({ ...form, note: event.target.value })}
                 placeholder="適合的情境、限制、素材注意事項"
               />
             </label>
 
-            <label className="flex items-center gap-2 text-sm text-ink">
+            <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
               <input
+                className="size-4 accent-brand"
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
@@ -289,8 +290,8 @@ export function ProductCrudPage({
               啟用商品
             </label>
 
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            {message ? <p className="text-sm text-muted">{message}</p> : null}
+            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+            {message ? <p aria-live="polite" className="text-sm text-success">{message}</p> : null}
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={isSaving || !isDatabaseBacked}>
@@ -309,7 +310,7 @@ export function ProductCrudPage({
       </section>
 
       <section className="space-y-5">
-        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-muted">商品列表</p>
             <h2 className="mt-1 text-xl font-semibold text-ink">
@@ -323,7 +324,7 @@ export function ProductCrudPage({
           {products.map((product) => (
             <article
               key={product.id}
-              className="rounded-2xl border border-line bg-white p-5 shadow-soft"
+              className="rounded-lg border border-line bg-surface p-5 shadow-soft"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
@@ -350,7 +351,7 @@ export function ProductCrudPage({
                   </Button>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="danger"
                     disabled={!isDatabaseBacked}
                     onClick={() => deleteProduct(product.id)}
                   >
@@ -387,7 +388,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line px-3 py-2">
+    <div className="rounded-md border border-line bg-canvas/60 px-3 py-2">
       <p>{label}</p>
       <p className="mt-1 truncate font-medium text-ink">{value}</p>
     </div>

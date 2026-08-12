@@ -139,7 +139,7 @@ export function ResultsDashboardPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-muted">Phase 7</p>
+          <p className="text-sm font-medium text-muted">成效追蹤</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink">成效儀表板</h1>
         </div>
         <Badge>{isDatabaseBacked ? "資料庫" : "備用資料"}</Badge>
@@ -152,7 +152,7 @@ export function ResultsDashboardPage({
               <p className="text-sm text-muted">{stat.label}</p>
               <span className="text-muted">{stat.icon}</span>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-ink">{stat.value}</p>
+            <p className="mt-3 text-3xl font-semibold tabular-nums text-ink">{stat.value}</p>
           </Card>
         ))}
       </section>
@@ -185,8 +185,8 @@ export function ResultsDashboardPage({
             <p className="text-sm font-medium text-muted">手動回填</p>
             <h2 className="mt-1 text-xl font-semibold text-ink">分潤活動成效</h2>
           </div>
-          {message ? <p className="text-sm text-muted">{message}</p> : null}
-          {error ? <p className="text-sm text-red-700">{error}</p> : null}
+          {message ? <p aria-live="polite" className="text-sm text-success">{message}</p> : null}
+          {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
         </div>
 
         {results.length > 0 ? (
@@ -194,7 +194,7 @@ export function ResultsDashboardPage({
             {results.map((result) => (
               <article
                 key={result.campaignId}
-                className="rounded-2xl border border-line bg-white p-5 shadow-soft"
+                className="rounded-lg border border-line bg-surface p-5 shadow-soft"
               >
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div>
@@ -307,7 +307,7 @@ function RankingCard({
             </div>
           ))
         ) : (
-          <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
+          <div className="rounded-lg border border-dashed border-line bg-canvas/50 p-6 text-sm text-muted">
             尚無資料
           </div>
         )}

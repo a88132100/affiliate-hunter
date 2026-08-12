@@ -178,7 +178,7 @@ export function TopicCrudPage() {
           </div>
           <Link
             href="/inspiration"
-            className="inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink transition hover:border-ink"
+            className="inline-flex h-11 w-fit items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-200 hover:border-brand/40 hover:bg-brand-soft/60"
           >
             <Sparkles size={16} />
             管理靈感庫
@@ -187,7 +187,7 @@ export function TopicCrudPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+        <section className="rounded-lg border border-line bg-surface p-6 shadow-soft">
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <label className="text-sm font-medium text-ink" htmlFor="topic-name">
@@ -209,7 +209,7 @@ export function TopicCrudPage() {
                 id="topic-description"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                className="min-h-28 w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-muted focus:border-ink"
+                className="min-h-28 w-full rounded-lg border border-line bg-surface px-3.5 py-3 text-base leading-6 text-ink outline-none transition-colors duration-200 placeholder:text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                 placeholder="可補充受眾、商品方向或內容角度"
               />
             </div>
@@ -220,7 +220,7 @@ export function TopicCrudPage() {
                   key={topic}
                   type="button"
                   onClick={() => setName(topic)}
-                  className="rounded-full border border-line px-3 py-2 text-sm text-ink transition hover:border-ink"
+                  className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-ink transition-colors duration-200 hover:border-brand/40 hover:bg-brand-soft/60"
                 >
                   {topic}
                 </button>
@@ -228,12 +228,12 @@ export function TopicCrudPage() {
             </div>
 
             {error ? (
-              <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+              <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
                 {error}
               </p>
             ) : null}
             {message ? (
-              <p className="rounded-xl border border-success/30 bg-success/5 px-4 py-3 text-sm text-success">
+              <p aria-live="polite" className="rounded-lg border border-success/30 bg-success/5 px-4 py-3 text-sm text-success">
                 {message}
               </p>
             ) : null}
@@ -257,13 +257,13 @@ export function TopicCrudPage() {
           </form>
         </section>
 
-        <aside className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-sm font-medium text-muted">本階段範圍</p>
+        <aside className="rounded-lg border border-line bg-surface p-5 shadow-soft">
+          <p className="text-sm font-medium text-muted">主題用途</p>
           <h2 className="mt-2 text-xl font-semibold text-ink">
             主題會成為靈感與分潤活動的核心分類
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Phase 3 先支援手動建立與管理主題，後續熱門內容、商品與活動都會綁定到這裡。
+            建立後可作為靈感來源、商品與分潤活動的共同分類，讓後續內容更容易整理與追蹤。
           </p>
         </aside>
       </div>
@@ -275,20 +275,20 @@ export function TopicCrudPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-line bg-white p-5 text-sm text-muted shadow-soft">
+          <div className="rounded-lg border border-line bg-surface p-5 text-sm text-muted shadow-soft">
             讀取主題中...
           </div>
         ) : null}
 
         {!loading && topics.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-white p-5 text-sm text-muted shadow-soft">
+          <div className="rounded-lg border border-line bg-surface p-5 text-sm text-muted shadow-soft">
             尚未建立主題。
           </div>
         ) : null}
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {topics.map((topic) => (
-            <article key={topic.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <article key={topic.id} className="rounded-lg border border-line bg-surface p-5 shadow-soft">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-semibold text-ink">{topic.name}</h3>
@@ -311,7 +311,7 @@ export function TopicCrudPage() {
                   <Edit3 size={15} />
                   編輯
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => void deleteTopic(topic)}>
+                <Button type="button" variant="danger" onClick={() => void deleteTopic(topic)}>
                   <Trash2 size={15} />
                   刪除
                 </Button>

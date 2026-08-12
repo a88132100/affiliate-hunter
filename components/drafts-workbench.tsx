@@ -147,7 +147,7 @@ export function DraftsWorkbench({
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <Card>
-          <p className="text-sm font-medium text-muted">Phase 6</p>
+          <p className="text-sm font-medium text-muted">內容產製</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink">
             {fieldLabels.aiDraftGeneration}
           </h1>
@@ -155,7 +155,7 @@ export function DraftsWorkbench({
             <label className="block">
               <span className="text-sm font-medium text-ink">{fieldLabels.campaign}</span>
               <select
-                className="mt-2 h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+                className="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                 value={selectedCampaignId}
                 onChange={(event) => setSelectedCampaignId(event.target.value)}
               >
@@ -177,8 +177,8 @@ export function DraftsWorkbench({
               {isGenerating ? "生成中..." : fieldLabels.generateThreeDrafts}
             </Button>
 
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            {message ? <p className="text-sm text-muted">{message}</p> : null}
+            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+            {message ? <p aria-live="polite" className="text-sm text-success">{message}</p> : null}
           </div>
         </Card>
 
@@ -200,7 +200,7 @@ export function DraftsWorkbench({
 
       <div className="grid gap-4 lg:grid-cols-3">
         {drafts.map((draft) => (
-          <article key={draft.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+          <article key={draft.id} className="rounded-lg border border-line bg-surface p-5 shadow-soft">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap gap-2">
@@ -217,12 +217,12 @@ export function DraftsWorkbench({
             <p className="mt-3 text-sm text-muted">{draft.campaignName ?? "未命名活動"}</p>
 
             <textarea
-              className="mt-4 min-h-48 w-full resize-none rounded-2xl border border-line px-4 py-3 text-sm leading-7 text-ink outline-none focus:border-ink"
+              className="mt-4 min-h-48 w-full resize-none rounded-lg border border-line bg-surface px-3.5 py-3 text-base leading-7 text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
               value={draft.content}
               onChange={(event) => patchDraft(draft.id, { content: event.target.value })}
             />
 
-            <div className="mt-4 rounded-2xl bg-neutral-50 p-4 text-sm leading-6 text-muted">
+            <div className="mt-4 rounded-lg border border-brand/15 bg-brand-soft/40 p-4 text-sm leading-6 text-muted">
               <p className="font-medium text-ink">{fieldLabels.disclosure}</p>
               <p className="mt-1">{draft.disclosure}</p>
               {draft.platformFitReason ? (
@@ -244,7 +244,7 @@ export function DraftsWorkbench({
               <label className="block">
                 <span className="text-sm font-medium text-ink">{fieldLabels.status}</span>
                 <select
-                  className="mt-2 h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none transition focus:border-ink"
+                  className="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-base text-ink outline-none transition-colors duration-200 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                   value={draft.status}
                   onChange={(event) => patchDraft(draft.id, { status: event.target.value })}
                 >
@@ -306,7 +306,7 @@ function toUserFacingError(message: string, code?: string) {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line px-3 py-2">
+    <div className="rounded-md border border-line bg-canvas/60 px-3 py-2">
       <p>{label}</p>
       <p className="mt-1 font-semibold text-ink">{value}</p>
     </div>

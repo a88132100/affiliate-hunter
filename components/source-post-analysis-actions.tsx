@@ -99,7 +99,7 @@ export function SourcePostAnalysisActions({
       </div>
 
       {error ? (
-        <p className="inline-flex items-start gap-2 text-sm leading-6 text-red-700">
+        <p role="alert" className="inline-flex items-start gap-2 text-sm leading-6 text-danger">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           {error}
         </p>
